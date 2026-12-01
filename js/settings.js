@@ -12,6 +12,7 @@ const DEFAULTS = {
   gtinMaxLength: 14,
   showInactiveProductsByDefault: false,
   rememberActiveTab: true,
+  showProductCard: false,
   googleSyncCollapsed: false,
   directoryColumnVisibility: {},
   directoryColumnWidths: {},
