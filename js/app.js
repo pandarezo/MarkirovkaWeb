@@ -1154,9 +1154,40 @@ function createLabels(forceDefaultBoxLabel = false) {
 // ============================================================
 // ПРЕДПРОСМОТР ВЫБРАННОГО ФОРМАТА ЭТИКЕТКИ
 // ============================================================
+function renderConstructorReadyLabelsPreview(labels) {
+    const target = $("constructorReadyLabelsPreview");
+    if (!target) return;
+    target.replaceChildren();
+    (Array.isArray(labels) ? labels : []).forEach(sourceLabel => {
+        if (!sourceLabel) return;
+        const clone = sourceLabel.cloneNode(true);
+        // cloneNode не копирует bitmap canvas — переносим изображение DataMatrix.
+        const sourceCanvases = sourceLabel.querySelectorAll("canvas");
+        const cloneCanvases = clone.querySelectorAll("canvas");
+        cloneCanvases.forEach((canvas, index) => {
+            const original = sourceCanvases[index];
+            if (!original) return;
+            try {
+                canvas.width = original.width;
+                canvas.height = original.height;
+                canvas.getContext("2d")?.drawImage(original, 0, 0);
+            } catch (error) {
+                console.warn("Не удалось скопировать DataMatrix в предпросмотр конструктора:", error);
+            }
+        });
+        target.appendChild(clone);
+    });
+}
+
 function renderLabelsPreviewForSelectedMode() {
     const container = $("labelsPreview");
-    if (!container || !Array.isArray(state.labels) || !state.labels.length) return;
+    const labels = Array.isArray(state.labels) ? state.labels.slice(0, 5) : [];
+    if (!container) return;
+    if (!labels.length) {
+        container.replaceChildren();
+        $("constructorReadyLabelsPreview")?.replaceChildren();
+        return;
+    }
     const qrOnly = $("printQrOnly18mm")?.checked === true;
     const offset = (id, fallback) => {
         const saved = localStorage.getItem("markirovkaweb_" + id);
@@ -1165,7 +1196,8 @@ function renderLabelsPreviewForSelectedMode() {
         return Number.isFinite(value) ? value : fallback;
     };
     if (!qrOnly) {
-        renderLabels(container, state.labels.slice(0, 5));
+        renderLabels(container, labels);
+        renderConstructorReadyLabelsPreview(labels);
         return;
     }
     const left = offset("qrOffsetLeft", 4.45);
@@ -1195,7 +1227,38 @@ function renderLabelsPreviewForSelectedMode() {
         return page;
     });
     renderLabels(container, previews);
+    renderConstructorReadyLabelsPreview(previews);
 }
+
+// Масштабирование только экранного предпросмотра — размеры для печати не меняются.
+function bindReadyLabelPreviewZoom(prefix, storageKey, containerId, valueId) {
+    const container = $(containerId);
+    const value = $(valueId);
+    if (!container) return;
+    let scale = Math.max(0.5, Math.min(2.5, Number(localStorage.getItem(storageKey)) || 1));
+    const apply = () => {
+        container.style.setProperty("--ready-label-zoom", String(scale));
+        if (value) value.textContent = `${Math.round(scale * 100)}%`;
+    };
+    $(prefix + "ZoomOut")?.addEventListener("click", () => {
+        scale = Math.max(0.5, Math.round((scale - 0.1) * 10) / 10);
+        localStorage.setItem(storageKey, String(scale));
+        apply();
+    });
+    $(prefix + "ZoomIn")?.addEventListener("click", () => {
+        scale = Math.min(2.5, Math.round((scale + 0.1) * 10) / 10);
+        localStorage.setItem(storageKey, String(scale));
+        apply();
+    });
+    $(prefix + "ZoomReset")?.addEventListener("click", () => {
+        scale = 1;
+        localStorage.setItem(storageKey, "1");
+        apply();
+    });
+    apply();
+}
+bindReadyLabelPreviewZoom("labelsPreview", "markirovkaweb_labels_preview_zoom_v1", "labelsPreview", "labelsPreviewZoomValue");
+bindReadyLabelPreviewZoom("constructorReady", "markirovkaweb_constructor_ready_labels_zoom_v1", "constructorReadyLabelsPreview", "constructorReadyZoomValue");
 
 // ============================================================
 // ПЕЧАТЬ
