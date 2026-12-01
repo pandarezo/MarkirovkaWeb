@@ -6,12 +6,12 @@ on:
       version:
         description: "Version without v prefix, for example 0.7.15"
         required: true
-        default: "0.7.18"
+        default: "0.7.19"
         type: string
       source_ref:
         description: "Branch, tag, or commit to package"
         required: true
-        default: "MarkirovkaWeb_v0.7.18"
+        default: "MarkirovkaWeb_v0.7.19"
         type: string
 
 permissions:
