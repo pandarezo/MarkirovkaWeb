@@ -1046,14 +1046,37 @@
 .constructor-layer-actions button:disabled { opacity: .35; cursor: default; }
 
 
-/* v0.7.7: единая горизонтальная рабочая область конструктора. */
+/* v0.7.9: готовые этикетки слева, макет по центру, свойства справа.
+   Панели «Элементы» и «Слои» находятся в верхней строке рядом с заголовком. */
+.constructor-main-header {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(300px, 440px);
+    gap: 18px;
+    align-items: start;
+    margin-bottom: 14px;
+}
+.constructor-main-heading { min-width: 0; }
+.constructor-main-header > .constructor-elements {
+    min-width: 0;
+    margin: 0;
+}
+.constructor-main-header > .constructor-elements > .constructor-panel {
+    padding: 12px;
+}
+.constructor-main-header .constructor-element-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.constructor-main-header .constructor-layers-panel {
+    margin-top: 10px;
+    padding-top: 8px;
+}
 .constructor-wrapper {
     display: grid;
-    grid-template-columns: minmax(460px, 1fr) minmax(160px, .27fr) minmax(240px, 280px);
-    grid-template-areas:
-        "workspace preview elements"
-        "workspace preview properties";
-    grid-template-rows: auto auto;
+    grid-template-columns: minmax(280px, .85fr) minmax(460px, 1.3fr) minmax(240px, 280px);
+    grid-template-areas: "preview workspace properties";
+    grid-template-rows: auto;
     gap: 14px;
     align-items: start;
 }
@@ -1064,7 +1087,6 @@
     margin: 0 !important;
     align-self: stretch;
 }
-.constructor-elements { grid-area: elements; min-width: 0; }
 .constructor-properties { grid-area: properties; min-width: 0; }
 .constructor-ready-labels-card .constructor-print-preview-header {
     display: flex;
@@ -1084,40 +1106,41 @@
     flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
-    min-height: 260px;
-    max-height: 560px;
-    overflow: hidden;
-    padding: 8px;
+    min-height: 620px;
+    max-height: 900px;
+    overflow: auto;
+    padding: 12px;
     width: 100%;
     box-sizing: border-box;
 }
 .constructor-ready-labels-preview .label {
     flex: 0 0 auto;
     margin: 0 !important;
-    transform: scale(.58);
+    transform: scale(.82);
     transform-origin: center center;
 }
-@media (max-width: 1100px) {
-    .constructor-wrapper {
-        grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
-        grid-template-areas:
-            "workspace elements"
-            "workspace properties"
-            "preview preview";
-        grid-template-rows: auto auto auto;
+@media (max-width: 1200px) {
+    .constructor-main-header {
+        grid-template-columns: minmax(220px, 1fr) minmax(280px, 380px);
     }
-    .constructor-ready-labels-card { margin-top: 8px !important; }
-    .constructor-ready-labels-preview { min-height: 220px; }
+    .constructor-wrapper {
+        grid-template-columns: minmax(230px, .7fr) minmax(420px, 1.3fr);
+        grid-template-areas:
+            "preview workspace"
+            "properties properties";
+    }
+    .constructor-ready-labels-preview { min-height: 480px; }
 }
-@media (max-width: 800px) {
+@media (max-width: 900px) {
+    .constructor-main-header {
+        grid-template-columns: minmax(0, 1fr);
+    }
     .constructor-wrapper {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas:
-            "workspace"
             "preview"
-            "elements"
+            "workspace"
             "properties";
-        grid-template-rows: auto;
     }
-    .constructor-ready-labels-preview { min-height: 220px; max-height: 360px; }
+    .constructor-ready-labels-preview { min-height: 360px; max-height: 560px; }
 }
