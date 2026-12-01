@@ -1198,7 +1198,7 @@ function renderLabelsPreviewForSelectedMode() {
     };
     if (!qrOnly) {
         renderLabels(container, mainPreviewLabels);
-        renderConstructorReadyLabelsPreview(labels);
+        renderConstructorReadyLabelsPreview(labels.slice(0, 1));
         fitMainReadyLabelPreview();
         return;
     }
@@ -1229,7 +1229,7 @@ function renderLabelsPreviewForSelectedMode() {
         return page;
     });
     renderLabels(container, previews.slice(0, 1));
-    renderConstructorReadyLabelsPreview(previews);
+    renderConstructorReadyLabelsPreview(previews.slice(0, 1));
     fitMainReadyLabelPreview();
 }
 
