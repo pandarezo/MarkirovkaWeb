@@ -1159,3 +1159,77 @@
     transform: scale(1.15) !important;
     transform-origin: top center;
 }
+
+/* v0.7.13: предпросмотр закреплён рядом с рабочим конструктором.
+   Масштабирование выполняется через zoom, без transform-размытия. */
+.constructor-wrapper {
+    grid-template-columns:
+        minmax(180px, 210px)
+        minmax(420px, 1fr)
+        minmax(420px, 520px)
+        minmax(230px, 270px) !important;
+    grid-template-areas: "elements workspace preview properties" !important;
+    column-gap: 10px !important;
+}
+.constructor-ready-labels-card {
+    position: static !important;
+    left: auto !important;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0 !important;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+.constructor-ready-labels-preview {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 440px;
+    max-height: 900px;
+    padding: 10px;
+    box-sizing: border-box;
+    overflow: auto;
+}
+.constructor-ready-labels-preview .label-template {
+    flex: 0 0 58mm !important;
+    width: 58mm !important;
+    height: 58mm !important;
+    margin: 0 auto !important;
+    transform: none !important;
+    zoom: 1.15;
+    transform-origin: top left;
+}
+@media (max-width: 1500px) {
+    .constructor-wrapper {
+        grid-template-columns:
+            minmax(160px, 190px)
+            minmax(360px, 1fr)
+            minmax(360px, 440px) !important;
+        grid-template-areas:
+            "elements workspace properties"
+            "preview preview preview" !important;
+        gap: 10px !important;
+    }
+    .constructor-ready-labels-card {
+        margin-top: 8px !important;
+    }
+}
+@media (max-width: 1050px) {
+    .constructor-wrapper {
+        grid-template-columns: minmax(0, 1fr) minmax(210px, 270px) !important;
+        grid-template-areas:
+            "workspace elements"
+            "workspace properties"
+            "preview preview" !important;
+    }
+}
+@media (max-width: 800px) {
+    .constructor-wrapper {
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-areas: "workspace" "preview" "elements" "properties" !important;
+    }
+}
