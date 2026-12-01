@@ -3839,3 +3839,72 @@ tbody tr:hover {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+
+/* v0.7.16 — новая компоновка верхней части вкладки «Маркировка» */
+#mainTab .label-csv-dashboard {
+    grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.8fr);
+    align-items: stretch;
+    gap: 16px;
+}
+#mainTab .label-csv-dashboard-left {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+#mainTab > .label-csv-dashboard .main-top-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    min-width: 0;
+}
+#mainTab .main-top-grid > .card {
+    min-height: 0;
+    height: auto;
+    margin: 0;
+}
+#mainTab .main-info-fields {
+    max-width: none;
+}
+#mainTab .main-csv-picker-card .main-drop-zone {
+    min-height: 125px;
+}
+#mainTab .label-csv-dashboard-right {
+    display: flex;
+    min-width: 0;
+    align-self: stretch;
+}
+#mainTab .label-csv-dashboard .csv-recent-card {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 100%;
+    height: auto;
+}
+#mainTab .csv-recent-list {
+    flex: 1 1 auto;
+    min-height: 420px;
+    max-height: calc(100vh - 330px);
+    overflow-y: auto;
+}
+#mainTab .product-card[hidden] {
+    display: none !important;
+}
+@media (max-width: 1050px) {
+    #mainTab .label-csv-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #mainTab .label-csv-dashboard .csv-recent-card {
+        min-height: 0;
+    }
+    #mainTab .csv-recent-list {
+        min-height: 260px;
+        max-height: 440px;
+    }
+}
+@media (max-width: 850px) {
+    #mainTab > .label-csv-dashboard .main-top-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
