@@ -3718,3 +3718,42 @@ tbody tr:hover {
     }
     #labelsPreview { max-height: 260px; }
 }
+
+
+/* v0.7.6 — один крупный предпросмотр вместо ленты из нескольких этикеток */
+#mainTab > .labels-card > .labels-preview-panel {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    min-height: 0;
+    height: 100%;
+}
+#mainTab > .labels-card > .labels-preview-panel > #labelsPreview {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    height: 100%;
+    max-height: none;
+    overflow: hidden;
+    padding: 8px;
+    gap: 0;
+}
+#mainTab > .labels-card > .labels-preview-panel > #labelsPreview .label {
+    flex: 0 0 auto;
+    margin: 0 !important;
+    transform: scale(calc(var(--preview-fit-scale, 1) * var(--ready-label-zoom, 1))) !important;
+    transform-origin: center center;
+}
+@media (max-width: 900px) {
+    #mainTab > .labels-card > .labels-preview-panel {
+        min-height: 260px;
+        height: 320px;
+    }
+    #mainTab > .labels-card > .labels-preview-panel > #labelsPreview {
+        min-height: 0;
+        max-height: none;
+    }
+}
