@@ -1136,3 +1136,26 @@
     transform: scale(1.35) !important;
     transform-origin: top center;
 }
+
+/* v0.7.12: внутренняя область предпросмотра строго ограничена карточкой. */
+.constructor-ready-labels-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+.constructor-ready-labels-preview {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: auto;
+}
+.constructor-ready-labels-preview .label-template {
+    flex: 0 1 auto !important;
+    max-width: 100%;
+    transform: scale(1.15) !important;
+    transform-origin: top center;
+}
