@@ -3757,3 +3757,85 @@ tbody tr:hover {
         max-height: none;
     }
 }
+
+/* v0.7.15 — компактная компоновка вкладки «Настройки» */
+#settingsTab .settings-page {
+    padding: 16px;
+}
+#settingsTab .settings-page > .directory-header {
+    margin-bottom: 8px;
+}
+#settingsTab .settings-grid {
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    align-items: start;
+    align-content: start;
+    gap: 10px;
+    margin-top: 10px;
+}
+#settingsTab .settings-card {
+    min-width: 0;
+    align-self: start;
+    padding: 12px;
+    border-radius: 8px;
+}
+#settingsTab .settings-card h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    line-height: 1.3;
+}
+#settingsTab .settings-card h4 {
+    margin: 10px 0 6px;
+    font-size: 13px;
+}
+#settingsTab .settings-card p {
+    margin: 6px 0;
+    line-height: 1.4;
+}
+#settingsTab .settings-row {
+    margin: 7px 0;
+    line-height: 1.35;
+}
+#settingsTab .settings-inline {
+    gap: 8px;
+    align-items: end;
+}
+#settingsTab .settings-inline label {
+    gap: 3px;
+}
+#settingsTab .settings-inline input,
+#settingsTab .settings-inline select {
+    min-width: 0;
+    max-width: 100%;
+}
+#settingsTab .settings-card hr {
+    margin: 10px 0;
+}
+#settingsTab .branding-logo-row {
+    gap: 8px;
+}
+#settingsTab .branding-logo-preview {
+    width: 72px;
+    height: 48px;
+}
+#settingsTab .backup-grid {
+    gap: 8px;
+}
+#settingsTab .backup-folder-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+@media (min-width: 1500px) {
+    #settingsTab .settings-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (max-width: 700px) {
+    #settingsTab .settings-page {
+        padding: 12px;
+    }
+    #settingsTab .settings-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
