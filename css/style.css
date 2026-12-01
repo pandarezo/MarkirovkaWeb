@@ -3671,9 +3671,11 @@ tbody tr:hover {
 #labelsPreview {
     max-height: 330px;
     overflow: auto;
+    width: 100%;
+}
+#labelsPreview .label {
     transform: scale(var(--ready-label-zoom, 1));
     transform-origin: top left;
-    width: calc(100% / var(--ready-label-zoom, 1));
 }
 #mainTab #labelsPreview .label {
     transform: scale(calc(.58 * var(--ready-label-zoom, 1)));
