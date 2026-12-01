@@ -5155,6 +5155,9 @@ function renderSettings() {
     set("settingShowInactive", s.showInactiveProductsByDefault);
     set("settingConfirmDelete", s.confirmDeleteProducts);
     set("settingRememberTab", s.rememberActiveTab);
+    set("settingShowProductCard", s.showProductCard);
+    const productCard = $("mainProductCard");
+    if (productCard) productCard.hidden = !s.showProductCard;
     set("settingGoogleCollapsed", s.googleSyncCollapsed);
     set("settingCsvMonitorEnabled", s.csvMonitorEnabled !== false);
     val("settingCsvMonitorInterval", s.csvMonitorIntervalSec);
@@ -5183,6 +5186,7 @@ function persistSettingsFromForm() {
         showInactiveProductsByDefault: !!$("settingShowInactive")?.checked,
         confirmDeleteProducts: !!$("settingConfirmDelete")?.checked,
         rememberActiveTab: !!$("settingRememberTab")?.checked,
+        showProductCard: !!$("settingShowProductCard")?.checked,
         googleSyncCollapsed: !!$("settingGoogleCollapsed")?.checked,
         csvMonitorEnabled: $("settingCsvMonitorEnabled")?.checked !== false,
         csvMonitorIntervalSec: Math.max(5, Number($("settingCsvMonitorInterval")?.value || 30)),
@@ -5263,7 +5267,7 @@ function bindSettingsEvents() {
     const ids = [
         "settingGoogleAutoSync", "settingGoogleOnlyLinked", "settingAllowEmptyGtin",
         "settingGtinMin", "settingGtinMax", "settingShowInactive", "settingConfirmDelete",
-        "settingRememberTab", "settingGoogleCollapsed", "settingLabelFontSize", "settingLabelOverflow",
+        "settingRememberTab", "settingShowProductCard", "settingGoogleCollapsed", "settingLabelFontSize", "settingLabelOverflow",
         "settingBackupEnabled", "settingBackupTime", "settingBackupFrequency", "settingBackupRetentionDays"
     ];
     ids.forEach(id => $(id)?.addEventListener("change", persistSettingsFromForm));
