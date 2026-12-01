@@ -1199,6 +1199,7 @@ function renderLabelsPreviewForSelectedMode() {
     if (!qrOnly) {
         renderLabels(container, mainPreviewLabels);
         renderConstructorReadyLabelsPreview(labels);
+        fitMainReadyLabelPreview();
         return;
     }
     const left = offset("qrOffsetLeft", 4.45);
@@ -1229,6 +1230,7 @@ function renderLabelsPreviewForSelectedMode() {
     });
     renderLabels(container, previews.slice(0, 1));
     renderConstructorReadyLabelsPreview(previews);
+    fitMainReadyLabelPreview();
 }
 
 // Масштабирование только экранного предпросмотра — размеры для печати не меняются.
