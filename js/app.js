@@ -1182,6 +1182,7 @@ function renderConstructorReadyLabelsPreview(labels) {
 function renderLabelsPreviewForSelectedMode() {
     const container = $("labelsPreview");
     const labels = Array.isArray(state.labels) ? state.labels.slice(0, 5) : [];
+    const mainPreviewLabels = labels.slice(0, 1);
     if (!container) return;
     if (!labels.length) {
         container.replaceChildren();
@@ -1196,7 +1197,7 @@ function renderLabelsPreviewForSelectedMode() {
         return Number.isFinite(value) ? value : fallback;
     };
     if (!qrOnly) {
-        renderLabels(container, labels);
+        renderLabels(container, mainPreviewLabels);
         renderConstructorReadyLabelsPreview(labels);
         return;
     }
@@ -1226,7 +1227,7 @@ function renderLabelsPreviewForSelectedMode() {
         page.appendChild(date);
         return page;
     });
-    renderLabels(container, previews);
+    renderLabels(container, previews.slice(0, 1));
     renderConstructorReadyLabelsPreview(previews);
 }
 
@@ -1244,22 +1245,46 @@ function bindReadyLabelPreviewZoom(prefix, storageKey, containerId, valueId) {
         scale = Math.max(0.5, Math.round((scale - 0.1) * 10) / 10);
         localStorage.setItem(storageKey, String(scale));
         apply();
+        if (containerId === "labelsPreview") fitMainReadyLabelPreview();
     });
     $(prefix + "ZoomIn")?.addEventListener("click", () => {
         scale = Math.min(2.5, Math.round((scale + 0.1) * 10) / 10);
         localStorage.setItem(storageKey, String(scale));
         apply();
+        if (containerId === "labelsPreview") fitMainReadyLabelPreview();
     });
     $(prefix + "ZoomReset")?.addEventListener("click", () => {
         scale = 1;
         localStorage.setItem(storageKey, "1");
         apply();
+        if (containerId === "labelsPreview") fitMainReadyLabelPreview();
     });
     apply();
 }
 bindReadyLabelPreviewZoom("labelsPreview", "markirovkaweb_labels_preview_zoom_v1", "labelsPreview", "labelsPreviewZoomValue");
 bindReadyLabelPreviewZoom("constructorReady", "markirovkaweb_constructor_ready_labels_zoom_v1", "constructorReadyLabelsPreview", "constructorReadyZoomValue");
 
+
+// Подгоняем единственную этикетку в правом предпросмотре по высоте и ширине области.
+// Это только экранный масштаб: физический размер печати и данные очереди не меняются.
+function fitMainReadyLabelPreview() {
+    const container = $("labelsPreview");
+    const label = container?.querySelector(".label");
+    if (!container || !label) return;
+    const width = label.offsetWidth || label.getBoundingClientRect().width;
+    const height = label.offsetHeight || label.getBoundingClientRect().height;
+    if (!width || !height) return;
+    const availableWidth = Math.max(40, container.clientWidth - 20);
+    const availableHeight = Math.max(40, container.clientHeight - 20);
+    const fit = Math.min(availableWidth / width, availableHeight / height, 1.8);
+    container.style.setProperty("--preview-fit-scale", String(fit));
+}
+if (typeof ResizeObserver !== "undefined") {
+    const mainPreviewResizeObserver = new ResizeObserver(fitMainReadyLabelPreview);
+    const mainPreviewElement = $("labelsPreview");
+    if (mainPreviewElement) mainPreviewResizeObserver.observe(mainPreviewElement);
+}
+window.addEventListener("resize", fitMainReadyLabelPreview);
 // ============================================================
 // ПЕЧАТЬ
 // ============================================================
