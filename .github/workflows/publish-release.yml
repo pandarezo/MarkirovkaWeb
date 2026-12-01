@@ -1,0 +1,51 @@
+name: Publish versioned ZIP
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version without v prefix, for example 0.7.15"
+        required: true
+        default: "0.7.15"
+        type: string
+      source_ref:
+        description: "Branch, tag, or commit to package"
+        required: true
+        default: "MarkirovkaWeb_v0.7.15"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected version
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+          fetch-depth: 0
+
+      - name: Build ZIP with exact root folder name
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version }}"
+          FOLDER="MarkirovkaWeb_v${VERSION}"
+          ARCHIVE="${FOLDER}.zip"
+          mkdir -p "${FOLDER}"
+          git archive "${{ inputs.source_ref }}" | tar -x -C "${FOLDER}"
+          zip -qr "${ARCHIVE}" "${FOLDER}"
+          echo "ARCHIVE=${ARCHIVE}" >> "$GITHUB_ENV"
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release and ZIP asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${VERSION}" "${ARCHIVE}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${{ inputs.source_ref }}" \
+            --title "MarkirovkaWeb v${VERSION}" \
+            --notes "Архив проекта MarkirovkaWeb v${VERSION}. Внутри ZIP корневая папка называется MarkirovkaWeb_v${VERSION}."
