@@ -1049,7 +1049,7 @@
 /* v0.7.7: готовая этикетка находится между рабочим макетом и панелью свойств. */
 .constructor-wrapper {
     display: grid;
-    grid-template-columns: minmax(190px, 220px) minmax(460px, 1fr) minmax(210px, 250px) minmax(240px, 280px);
+    grid-template-columns: minmax(190px, 220px) minmax(460px, 1fr) minmax(420px, 500px) minmax(240px, 280px);
     grid-template-areas: "elements workspace preview properties";
     gap: 12px;
     align-items: start;
@@ -1099,7 +1099,7 @@
 }
 @media (max-width: 1500px) {
     .constructor-wrapper {
-        grid-template-columns: minmax(170px, 200px) minmax(420px, 1fr) minmax(190px, 220px);
+        grid-template-columns: minmax(170px, 200px) minmax(420px, 1fr) minmax(380px, 440px);
         grid-template-areas:
             "elements workspace properties"
             "preview preview preview";
