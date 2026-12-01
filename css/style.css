@@ -3615,3 +3615,104 @@ tbody tr:hover {
   #mainTab .main-top-grid > .product-card { grid-column: auto; }
   .dairy-cow-gif-scene { width: 60px; height: 45px; }
 }
+
+
+/* ============================================================
+   v0.7.6 — два предпросмотра готовых этикеток и экранный масштаб
+   ============================================================ */
+.labels-card {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    gap: 8px 12px;
+    align-items: start;
+}
+.labels-card > .labels-header,
+.labels-card > .label-print-options,
+.labels-card > .labels-actions,
+.labels-card > .print-queue-card {
+    grid-column: 1;
+    min-width: 0;
+    margin-top: 0 !important;
+}
+.labels-card > .labels-preview-panel {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    min-width: 0;
+    align-self: stretch;
+    padding: 8px;
+    border: 1px solid rgba(120,140,160,.28);
+    border-radius: 8px;
+    background: rgba(255,255,255,.035);
+}
+.labels-preview-toolbar,
+.preview-zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.labels-preview-toolbar {
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+.preview-zoom-controls { justify-content: flex-end; }
+.preview-zoom-controls span {
+    min-width: 42px;
+    text-align: center;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+.preview-zoom-controls .button {
+    min-width: 30px;
+    min-height: 28px;
+    padding: 3px 8px;
+}
+#labelsPreview {
+    max-height: 330px;
+    overflow: auto;
+    transform: scale(var(--ready-label-zoom, 1));
+    transform-origin: top left;
+    width: calc(100% / var(--ready-label-zoom, 1));
+}
+#mainTab #labelsPreview .label {
+    transform: scale(calc(.58 * var(--ready-label-zoom, 1)));
+    transform-origin: top left;
+}
+.constructor-ready-labels-card {
+    margin-top: 16px;
+}
+.constructor-ready-labels-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 70px;
+    max-height: 420px;
+    overflow: auto;
+    padding: 10px;
+    border: 1px solid rgba(120,140,160,.28);
+    border-radius: 8px;
+    background: rgba(255,255,255,.035);
+    transform: scale(var(--ready-label-zoom, 1));
+    transform-origin: top left;
+    width: calc(100% / var(--ready-label-zoom, 1));
+}
+.constructor-ready-labels-preview .label {
+    transform: scale(.58);
+    transform-origin: top left;
+    margin-right: -24mm;
+    margin-bottom: -24mm;
+}
+@media (max-width: 900px) {
+    .labels-card {
+        display: flex;
+        flex-direction: column;
+    }
+    .labels-card > .labels-preview-panel {
+        width: 100%;
+        order: 5;
+    }
+    #labelsPreview { max-height: 260px; }
+}
