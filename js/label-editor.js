@@ -2198,92 +2198,10 @@ function moveLayer(id, direction) {
    ВЫБОР ТОВАРА ДЛЯ КОНСТРУКТОРА
    ============================================================ */
 
-function renderConstructorProductSelector() {
-    const host = $("constructorProductSelector");
-    if (!host) return;
-
-    const organizations = getAllOrganizations().filter(o => o && o.status !== "inactive");
-    const products = getAllProducts().filter(p => p && p.status !== "inactive");
-
-    if (state.selectedOrganizationId && !organizations.some(o => String(o.id) === String(state.selectedOrganizationId))) {
-        state.selectedOrganizationId = "";
-        localStorage.removeItem(CONSTRUCTOR_ORG_KEY);
-    }
-
-    if (!state.selectedOrganizationId && state.selectedProductId) {
-        const rememberedProduct = products.find(p => String(p.id) === String(state.selectedProductId));
-        if (rememberedProduct?.organizationId) {
-            state.selectedOrganizationId = String(rememberedProduct.organizationId);
-            localStorage.setItem(CONSTRUCTOR_ORG_KEY, state.selectedOrganizationId);
-        }
-    }
-
-    if (state.selectedOrganizationId && state.selectedProductId) {
-        const selected = products.find(p => String(p.id) === String(state.selectedProductId));
-        if (selected && String(selected.organizationId) !== String(state.selectedOrganizationId)) {
-            state.selectedProductId = "";
-            localStorage.removeItem(CONSTRUCTOR_PRODUCT_KEY);
-        }
-    }
-
-    const org = organizations.find(o => String(o.id) === String(state.selectedOrganizationId));
-    const query = String(state.productSearch || "").trim().toLowerCase();
-    let filtered = products.filter(p => !state.selectedOrganizationId || String(p.organizationId) === String(state.selectedOrganizationId));
-    if (query) {
-        filtered = filtered.filter(p => String(p.name || "").toLowerCase().includes(query) || String(p.gtin || "").toLowerCase().includes(query));
-    }
-
-    host.innerHTML = `
-        <div class="constructor-selector-row">
-            <label for="constructorOrganizationSelect">Организация</label>
-            <select id="constructorOrganizationSelect" class="constructor-product-select">
-                <option value="">Выберите организацию</option>
-                ${organizations.map(o => `<option value="${String(o.id).replace(/"/g,'&quot;')}" ${String(o.id)===String(state.selectedOrganizationId)?'selected':''}>${String(o.name || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</option>`).join("")}
-            </select>
-        </div>
-        <div class="constructor-selector-row">
-            <label for="constructorProductSearch">Поиск по названию или GTIN</label>
-            <input id="constructorProductSearch" class="constructor-product-search" type="search" placeholder="Введите название или GTIN" value="${String(state.productSearch || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" autocomplete="off">
-        </div>
-        <div class="constructor-selector-row">
-            <label for="constructorProductSelect">Продукция для предпросмотра</label>
-            <select id="constructorProductSelect" class="constructor-product-select">
-                <option value="">${state.selectedOrganizationId ? (filtered.length ? "Выберите товар" : "Товары не найдены") : "Сначала выберите организацию"}</option>
-                ${filtered.map(p => `<option value="${String(p.id).replace(/"/g,'&quot;')}" ${String(p.id)===String(state.selectedProductId)?'selected':''}>${String(p.name || 'Без названия').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}${p.gtin ? ` — GTIN ${String(p.gtin).replace(/&/g,'&amp;')}` : ''}</option>`).join("")}
-            </select>
-        </div>
-        ${org ? `<div class="constructor-selector-note">Выбрана организация: <strong>${String(org.name || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</strong>. Товары фильтруются только по ней.</div>` : ""}
-    `;
-
-    const orgSelect = $("constructorOrganizationSelect");
-    const search = $("constructorProductSearch");
-    const productSelect = $("constructorProductSelect");
-
-    orgSelect?.addEventListener("change", () => {
-        state.selectedOrganizationId = orgSelect.value;
-        state.selectedProductId = "";
-        state.productSearch = "";
-        localStorage.setItem(CONSTRUCTOR_ORG_KEY, state.selectedOrganizationId);
-        localStorage.removeItem(CONSTRUCTOR_PRODUCT_KEY);
-        renderConstructorProductSelector();
-        renderPrintPreview();
-        setStatus(state.selectedOrganizationId ? "Организация для конструктора выбрана." : "Организация не выбрана.");
-    });
-
-    search?.addEventListener("input", () => {
-        state.productSearch = search.value;
-        renderConstructorProductSelector();
-        const next = $("constructorProductSearch");
-        if (next) { next.focus(); next.setSelectionRange(state.productSearch.length, state.productSearch.length); }
-    });
-
-    productSelect?.addEventListener("change", () => {
-        state.selectedProductId = productSelect.value;
-        localStorage.setItem(CONSTRUCTOR_PRODUCT_KEY, state.selectedProductId);
-        renderPrintPreview();
-        setStatus(state.selectedProductId ? "Товар для конструктора выбран." : "Товар для конструктора не выбран.");
-    });
-}
+/*
+ * Панель выбора организации и товара удалена из интерфейса конструктора.
+ * Сохранённый ранее товар остаётся доступен предпросмотру через getConstructorPreviewData().
+ */
 
 /* ============================================================
    СВОЙСТВА
@@ -3013,8 +2931,6 @@ function render() {
     renderLayerList();
 
     renderProperties();
-
-    renderConstructorProductSelector();
 
 }
 
