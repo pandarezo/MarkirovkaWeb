@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script src="https://unpkg.com/bwip-js@4.6.0/dist/bwip-js-min.js"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Маркировка Web</title>
+
+    <link rel="stylesheet" href="css/style.css?v=705">
+    <link rel="stylesheet" href="css/label-editor.css?v=639">
+
+    <style>
+        /* =====================================================
+           ВКЛАДКИ
+           ===================================================== */
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            border: 1px solid rgba(255,255,255,.15);
+            background: rgba(255,255,255,.06);
+            color: inherit;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .tab-button:hover {
+            background: rgba(255,255,255,.12);
+        }
+
+        .tab-button.active {
+            background: rgba(70,130,180,.35);
+            border-color: rgba(100,160,220,.6);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* =====================================================
+           СПРАВОЧНИК
+           ===================================================== */
+
+        .directory-toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .directory-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .directory-table th,
+        .directory-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255,255,255,.1);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .directory-table th {
+            background: rgba(255,255,255,.06);
+        }
+
+        .directory-status-active {
+            color: #65d681;
+            font-weight: 600;
+        }
+
+        .directory-status-inactive {
+            color: #ff8b8b;
+            font-weight: 600;
+        }
+
+        .directory-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(250px, 1fr));
+            gap: 12px;
+        }
+
+        .directory-form .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .directory-form textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .directory-section {
+            margin-top: 20px;
+        }
+
+        .directory-section:first-child {
+            margin-top: 0;
+        }
+
+        .directory-empty {
+            padding: 25px;
+            text-align: center;
+            opacity: .7;
+        }
+
+        .directory-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .button.small {
+            padding: 5px 9px;
+            font-size: 12px;
+        }
+
+        .directory-filter {
+            margin-bottom: 15px;
+        }
+
+        .directory-filter input,
+        .directory-filter select {
+            max-width: 400px;
+        }
+
+        .directory-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .directory-header h2 {
+            margin: 0;
+        }
+
+        .directory-form-card {
+            display: none;
+        }
+
+        .directory-form-card.visible {
+            display: block;
+        }
+
+        .directory-message {
+            margin-top: 10px;
+        }
+
+        @media (max-width: 800px) {
+            .directory-form {
+                grid-template-columns: 1fr;
+            }
+
+            .directory-form .full-width {
+                grid-column: auto;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+            }
+        }
+
+        .app-refresh-toolbar { display:flex; justify-content:flex-end; align-items:center; gap:12px; margin:0 0 12px; flex-wrap:wrap; min-height:0; }
+        .app-unsaved-indicator { color:#ffbd66; font-size:13px; font-weight:600; }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <header class="topbar">
+        <div class="brand-block">
+            <h1>Маркировка Web</h1>
+            <div class="version" id="appVersion">Версия · Молочная продукция</div>
+
+    <div class="tabs">
+
+    <button
+        type="button"
+        class="tab-button active"
+        data-tab="mainTab"
+        id="mainTabButton">
+        Маркировка
+    </button>
+
+    <button
+        type="button"
+        class="tab-button"
+        data-tab="directoryTab"
+        id="directoryTabButton">
+        Справочник
+    </button>
+
+    <button
+        type="button"
+        class="tab-button"
+        data-tab="constructorTab"
+        id="constructorTabButton">
+        Конструктор этикетки
+    </button>
+
+    <button
+        type="button"
+        class="tab-button"
+        data-tab="settingsTab"
+        id="settingsTabButton">
+        Настройки
+    </button>
+
+</div>
+        </div>
+
+        <div class="dairy-cow-gif-scene" aria-label="Анимация коровы на фоне колышущейся травы" role="img">
+            <img
+                src="assets/cow-pick-nose.gif"
+                alt="Анимация коровы"
+                class="dairy-cow-gif"
+                draggable="false"
+            >
+            <div class="dairy-grass" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================
+         ВКЛАДКИ
+         ===================================================== -->
+
+    <!-- =====================================================
+         ОСНОВНАЯ ВКЛАДКА
+         ===================================================== -->
+
+    <div class="app-refresh-toolbar">
+        <span id="appUnsavedIndicator" class="app-unsaved-indicator" hidden>Есть не сохранённые данные</span>
+    </div>
+
+    <div id="mainTab" class="tab-content active">
+
+        <div class="main-top-grid">
+            <section class="card main-info-card">
+                <h2>Основная информация</h2>
+                <div class="main-info-fields">
+                    <div class="form-group">
+                        <label for="organization">Организация</label>
+                        <select id="organization">
+                            <option value="">Загрузка справочника...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="operationDate">Дата операции</label>
+                        <input type="date" id="operationDate">
+                    </div>
+                </div>
+            </section>
+
+            <section class="card main-csv-picker-card">
+                <h2>Загрузка CSV</h2>
+                <div id="dropZone" class="drop-zone main-drop-zone">
+                    <div class="drop-title">Перетащите CSV-файл сюда</div>
+                    <div class="drop-subtitle">или выберите файл вручную</div>
+                    <button type="button" id="chooseCsv" class="button">Выбрать CSV</button>
+                    <input type="file" id="csvFile" accept=".csv,.txt" hidden>
+                </div>
+            </section>
+
+            <!-- ТОВАР: третья колонка верхней области -->
+            <section class="card product-card">
+
+            <h2>Товар</h2>
+
+            <div class="form-grid">
+
+                <div
+                    class="form-group autocomplete"
+                    id="productAutocomplete">
+
+                    <label for="productName">
+                        Наименование товара
+                    </label>
+
+                    <input
+                        type="text"
+                        id="productName"
+                        autocomplete="off"
+                        placeholder="Начните вводить название товара...">
+
+                    <input
+                        type="hidden"
+                        id="productId">
+
+                    <div
+                        id="productSuggestions"
+                        class="suggestions">
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+                    <label for="gtin">GTIN</label>
+
+                    <input
+                        type="text"
+                        id="gtin"
+                        readonly>
+                </div>
+<div class="form-group">
+                    <label for="shelfLife">
+                        Срок годности
+                    </label>
+
+                    <input
+                        type="text"
+                        id="shelfLife"
+                        readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="tnved">ТН ВЭД</label>
+                    <input type="text" id="tnved" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="declaration">№ декларации</label>
+                    <input type="text" id="declaration" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="declarationDate">Дата декларации</label>
+                    <input type="text" id="declarationDate" readonly>
+                </div>
+
+</div>
+
+            </section>
+        </div>
+
+
+        <!-- Данные этикетки и последние CSV: две колонки на широком экране -->
+        <div class="label-csv-dashboard">
+        <div class="label-csv-dashboard-left">
+        <!-- =================================================
+             ДАННЫЕ ДЛЯ ЭТИКЕТКИ
+             ================================================= -->
+
+        <section class="card label-data-card">
+            <h2>Данные для этикетки</h2>
+            <table class="label-data-table label-data-vertical">
+                <tbody>
+                    <tr>
+                        <th title="Формат: ДД.ММ.ГГГГ. Год подставляется автоматически; месяц в отдельные дни нужно заполнить вручную.">Дата выработки</th>
+                        <td>
+                            <div class="label-date-parts" aria-label="Дата выработки: день, месяц, год">
+                                <input type="number" id="labelProductionDay" min="1" max="31" step="1" aria-label="День выработки" placeholder="ДД">
+                                <span aria-hidden="true">.</span>
+                                <input type="number" id="labelProductionMonth" min="1" max="12" step="1" aria-label="Месяц выработки" placeholder="ММ">
+                                <span aria-hidden="true">.</span>
+                                <input type="number" id="labelProductionYear" min="2000" max="2100" step="1" aria-label="Год выработки" placeholder="ГГГГ">
+                                <input type="hidden" id="labelProductionDate">
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Партия №</th>
+                        <td><input type="text" id="labelBatchNumber" placeholder="Например: 30"></td>
+                    </tr>
+                    <tr>
+                        <th>Ящик №</th>
+                        <td><input type="number" id="labelBoxNumber" min="1" step="1" value="1"></td>
+                    </tr>
+                    <tr>
+                        <th id="labelNetWeightLabel" title="Масса нетто из наименования товара; при необходимости можно изменить вручную.">Масса нетто</th>
+                        <td>
+                            <input type="text" id="labelNetWeight" placeholder="Например: 20 кг">
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+
+        <!-- =================================================
+             КОНТРОЛЬ CSV ИЗ КОНТУР МАРКИРОВКИ
+             ================================================= -->
+
+        </div>
+        <div class="label-csv-dashboard-right">
+        <section class="card csv-recent-card">
+            <div class="csv-recent-header">
+                <div>
+                    <h2 class="csv-recent-title">📥 Последние CSV сегодня</h2>
+                    <div class="csv-status-legend" aria-label="Пояснение статусов CSV">
+                        <span class="csv-status-legend-item is-not-loaded">🟠 CSV ещё не загружен</span>
+                        <span class="csv-status-legend-item is-loaded">🟡 CSV загружен, этикетки ещё не распечатаны</span>
+                        <span class="csv-status-legend-item is-printing">🔵 Печать запущена</span>
+                        <span class="csv-status-legend-item is-printed">🟢 Этикетки распечатаны</span>
+                    </div>
+                </div>
+
+                <label class="csv-recent-limit">
+                    <span>Показывать</span>
+                    <select id="csvRecentLimit" aria-label="Количество последних CSV">
+                        <option value="3">3</option>
+                        <option value="5">5</option>\n                        <option value="7" selected>7</option>
+                        <option value="10">10</option>
+                        <option value="15">15</option>
+                        <option value="20">20</option>
+                    </select>
+                </label>
+            </div>
+
+            <div id="csvRecentStatus" class="csv-recent-status muted small">Папка CSV не выбрана.</div>
+            <div class="csv-recent-list-head" aria-hidden="true"><span>CSV-файл</span><span>Наименование продукта</span><span>Организация</span><span>GTIN</span><span>Время</span><span>Кол-во этикеток</span><span>Статус</span></div>
+            <div id="csvRecentList" class="csv-recent-list"></div>
+        </section>
+        </div>
+        </div>
+
+        <!-- =================================================
+             CSV
+             ================================================= -->
+
+        <section class="card codes-csv-card codes-list-collapsed">
+
+            <h2>Коды маркировки</h2>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <div class="stat-title">
+                        Кодов
+                    </div>
+
+                    <div
+                        class="stat-value"
+                        id="codeCount">
+                        0
+                    </div>
+                </div>
+
+
+                <div class="stat">
+                    <div class="stat-title">
+                        Дубли
+                    </div>
+
+                    <div
+                        class="stat-value"
+                        id="duplicateCount">
+                        0
+                    </div>
+                </div>
+
+
+                <div class="stat">
+                    <div class="stat-title">
+                        Ошибки
+                    </div>
+
+                    <div
+                        class="stat-value"
+                        id="invalidCount">
+                        0
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="codes-list-toggle-wrap">
+                <button type="button" id="toggleCodesList" class="button secondary"
+                    aria-expanded="false" aria-controls="codesListPanel">
+                    Показать список кодов
+                </button>
+            </div>
+
+            <div id="codesListPanel">
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>№</th>
+                            <th>Код маркировки</th>
+                            <th>GTIN</th>
+                            <th>Наименование</th>
+                            <th>Состояние</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="codesTableBody">
+
+                        <tr>
+                            <td
+                                colspan="5"
+                                class="empty-table">
+                                Коды пока не загружены
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="codes-show-more-wrap">
+                <button type="button" id="showMoreCodes" class="button secondary" style="display:none">Показать все</button>
+            </div>
+            </div>
+
+            <div class="actions">
+
+                <button
+                    type="button"
+                    id="clearCodes"
+                    class="button secondary">
+                    Очистить коды
+                </button>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             ЭТИКЕТКИ
+             ================================================= -->
+
+        <section class="card labels-card">
+
+            <div class="labels-header">
+
+                <div>
+
+                    <h2>Этикетки</h2>
+
+                    <div
+                        id="labelsStatus"
+                        class="labels-status">
+                        Этикетки ещё не созданы
+                    </div>
+
+                </div>
+
+
+                <div class="labels-controls">
+
+                    <label for="previewLimit">
+                        Показывать:
+                    </label>
+
+                    <select id="previewLimit" aria-label="Количество этикеток в предварительном просмотре">
+                        <option value="5" selected>5</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div class="label-print-options">
+                <label class="label-print-option" for="printWithoutDataMatrix">
+                    <input
+                        type="checkbox"
+                        id="printWithoutDataMatrix">
+                    <span>Печать без DataMatrix</span>
+                </label>
+
+                <label class="label-print-option" for="printQrOnly18mm">
+                    <input type="checkbox" id="printQrOnly18mm">
+                    <span>Печать только Data Matrix 18×18 мм + дата</span>
+                </label>
+                <div class="label-print-option" id="qrPrintOffsets" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-left:24px;">
+                    <label>Отступ слева, мм <input id="qrOffsetLeft" type="number" step="0.1" value="4.45" style="width:76px"></label>
+                    <label>Отступ сверху, мм <input id="qrOffsetTop" type="number" step="0.1" value="9.5" style="width:76px"></label>
+                </div>
+
+                <label class="label-print-option" for="addWeightInProductName">
+                    <input
+                        type="checkbox"
+                        id="addWeightInProductName">
+                    <span>Добавить скобки ( ) в этикетку</span>
+                </label>
+            </div>
+
+
+            <div class="labels-actions">
+
+                <button
+                    type="button"
+                    id="buildLabels"
+                    class="button">
+                    Создать этикетки
+                </button>
+
+                <button
+                    type="button"
+                    id="printLabels"
+                    class="button primary">
+                    Печать этикеток
+                </button>
+
+                <button type="button" id="addPrintQueueJob" class="button secondary">
+                    Добавить в очередь
+                </button>
+
+            </div>
+
+            <section class="card print-queue-card" style="margin-top:16px;">
+                <div class="print-log-header">
+                    <div>
+                        <h2 class="print-log-title">📋 Очередь печати</h2>
+                        <p id="printQueueSummary" class="muted small">Очередь пуста.</p>
+                    </div>
+                    <button type="button" id="clearPrintQueue" class="button secondary">Очистить очередь</button>
+                </div>
+                <p class="muted small">Задания сохраняются на этом компьютере. Печать следующего задания запускается только вручную.</p>
+                <div id="printQueueList" class="print-log-list"></div>
+            </section>
+
+
+            <div
+                id="labelsPreview"
+                class="labels-preview">
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             ЖУРНАЛ ПЕЧАТИ
+             ================================================= -->
+
+        <section class="card print-log-card">
+            <div class="print-log-header">
+                <div>
+                    <h2 class="print-log-title">🖨 Журнал печати</h2>
+                    <p id="printLogStatus" class="muted small">Печать ещё не запускалась.</p>
+                </div>
+                <div class="print-log-actions">
+                    <label class="print-log-period">
+                        <span>Показывать за:</span>
+                        <select id="printLogDays" aria-label="Период журнала печати">
+                            <option value="1">1 день</option>
+                            <option value="3">3 дня</option>
+                            <option value="7" selected>7 дней</option>
+                            <option value="14">14 дней</option>
+                            <option value="30">30 дней</option>
+                            <option value="90">90 дней</option>
+                            <option value="all">Все</option>
+                        </select>
+                    </label>
+                    <button type="button" id="exportPrintLogButton" class="button secondary small">Скачать журнал</button>
+                    <button type="button" id="clearPrintLogButton" class="button secondary small">Очистить</button>
+                </div>
+            </div>
+            <div id="printLogList" class="print-log-list"></div>
+        </section>
+
+
+
+    </div>
+
+
+    <!-- =====================================================
+         СПРАВОЧНИК
+         ===================================================== -->
+
+    <div id="directoryTab" class="tab-content">
+
+        <!-- =================================================
+             ОРГАНИЗАЦИИ
+             ================================================= -->
+
+        <section class="card directory-section">
+
+            <div class="directory-header">
+
+                <h2>Организации</h2>
+
+                <div class="directory-toolbar">
+
+                    <button
+                        type="button"
+                        id="addOrganizationButton"
+                        class="button">
+                        Добавить организацию
+                    </button>
+<button
+                        type="button"
+                        id="exportDirectoryButton"
+                        class="button">
+                        Экспорт справочника
+                    </button>
+
+                    <button
+                        type="button"
+                        id="importDirectoryButton"
+                        class="button">
+                        Импорт справочника
+                    </button>
+
+                    <input
+                        type="file"
+                        id="directoryImportFile"
+                        accept=".json"
+                        hidden>
+
+                </div>
+
+            </div>
+<div class="table-wrapper">
+
+                <table class="directory-table" id="organizationsDirectoryTable">
+
+                    <thead>
+
+                        <tr>
+                            <th>Организация</th>
+                            <th>Телефон</th>
+                            <th>Google</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="organizationsTableBody">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             ФОРМА ОРГАНИЗАЦИИ
+             ================================================= -->
+
+        <section
+            class="card directory-form-card"
+            id="organizationFormCard">
+
+            <h2 id="organizationFormTitle">
+                Организация
+            </h2>
+
+            <form id="organizationForm">
+
+                <input
+                    type="hidden"
+                    id="directoryOrganizationId">
+
+
+                <div class="directory-form">
+
+                    <div class="form-group">
+
+                        <label for="directoryOrganizationName">
+                            Название
+                        </label>
+
+                        <input
+                            type="text"
+                            id="directoryOrganizationName"
+                            required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="directoryOrganizationStatus">
+                            Статус
+                        </label>
+
+                        <select id="directoryOrganizationStatus">
+
+                            <option value="active">
+                                Активен
+                            </option>
+
+                            <option value="inactive">
+                                Не активен
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group full-width">
+
+                        <label for="directoryManufacturer">
+                            Производитель
+                        </label>
+
+                        <textarea
+                            id="directoryManufacturer"
+                            rows="8"
+                            class="manufacturer-directory-input"
+                            placeholder="Введите полное наименование производителя, юридический и фактический адрес, телефон и другие данные"></textarea>
+
+                    </div>
+<div class="form-group full-width">
+
+                        <label for="directoryGoogleSheetUrl">
+                            Ссылка на вкладку Google Таблицы
+                        </label>
+
+                        <input
+                            type="url"
+                            id="directoryGoogleSheetUrl"
+                            placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=123456789">
+
+                        <p class="muted form-help">
+                            Укажи ссылку именно на вкладку этой организации. Например: для «ООО Роса» — ссылка на вкладку «Роса». Название организации в Google может отличаться от полного названия в справочнике.
+                        </p>
+
+                    </div>
+
+
+                    <div class="form-group full-width">
+                        <label>Соответствие полей Google Таблице</label>
+                        <p class="muted form-help">Здесь задаётся только буква столбца Google для основных полей. Ширина столбцов в Номенклатуре меняется мышью прямо как в Excel.</p>
+                        <div id="organizationColumnSettings" class="organization-column-settings"></div>
+                    </div>
+
+                    <div class="form-group full-width">
+
+                        <label for="directoryOrganizationNote">
+                            Примечание
+                        </label>
+
+                        <textarea
+                            id="directoryOrganizationNote">
+                        </textarea>
+
+                    </div>
+
+                </div>
+
+
+                <div class="actions">
+
+                    <button
+                        type="submit"
+                        class="button">
+                        Сохранить организацию
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancelOrganizationButton"
+                        class="button secondary">
+                        Отмена
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- =================================================
+             ТОВАРЫ
+             ================================================= -->
+
+        <section class="card directory-section">
+
+            <div class="directory-header">
+
+                <h2>Номенклатура</h2>
+
+                <button
+                    type="button"
+                    id="addProductButton"
+                    class="button">
+                    Добавить товар
+                </button>
+
+            </div>
+
+
+            <div class="directory-filter">
+
+                <label for="directoryProductOrganization">
+                    Организация
+                </label>
+
+                <select id="directoryProductOrganization">
+                    <option value="">
+                        Все организации
+                    </option>
+                </select>
+
+            </div>
+
+
+            <div class="directory-show-inactive directory-control-row">
+                <input type="checkbox" id="showInactiveProductsCheckbox">
+                <span>Показывать скрытые номенклатуры</span>
+                <button type="button" id="restoreGoogleOrderButton" class="button secondary small">Порядок как в Google таблице</button>
+</div>
+
+            <p class="muted small directory-order-help">
+                По умолчанию номенклатура отображается в порядке строк Google Таблицы: строка 1 — заголовок, строка 2 — первая номенклатура.
+                Заголовки столбцов можно нажимать для сортировки только для просмотра. Скрытые номенклатуры участвуют в синхронизации.
+            </p>
+
+            <div class="actions directory-bulk-actions">
+<button type="button" id="disableSelectedProductsButton" class="button secondary">Отключить выделенные</button>
+                <button type="button" id="activateSelectedProductsButton" class="button secondary">Активировать выделенные</button>
+                <button type="button" id="deleteSelectedProductsButton" class="button secondary">Удалить выделенные</button>
+            </div>
+
+            <div id="directoryProductCount" class="directory-product-count">Всего номенклатур: 0 • Скрытых: 0</div>
+            <div id="directoryGoogleSyncStatus" class="directory-google-sync-status"></div>
+
+            <div class="directory-columns-control directory-columns-control-below-status">
+                <button type="button" id="toggleDirectoryColumnsButton" class="button secondary small">Столбцы</button>
+                <div id="directoryColumnVisibility" class="directory-column-visibility" hidden></div>
+            </div>
+
+            <div class="directory-filter directory-search-below">
+                <label for="productDirectorySearch">Поиск товара</label>
+                <input type="text" id="productDirectorySearch" placeholder="Название, GTIN, состав или наименование тары...">
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="directory-table" id="productsDirectoryTable">
+
+                    <thead>
+
+                        <tr>
+                            <th><input type="checkbox" id="selectAllProductsCheckbox" aria-label="Выделить все"></th>
+                            <th>Организация</th>
+                            <th>Товар</th>
+                            <th>GTIN</th>
+                            <th>ТН ВЭД</th>
+                            <th>Декларация</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="productsDirectoryTableBody">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             ФОРМА ТОВАРА
+             ================================================= -->
+
+        <section
+            class="card directory-form-card"
+            id="productFormCard">
+
+            <h2 id="productFormTitle">
+                Товар
+            </h2>
+
+            <form id="directoryProductForm">
+
+                <input
+                    type="hidden"
+                    id="directoryProductId">
+
+
+                <div class="directory-form">
+
+                    <div class="form-group">
+
+                        <label for="directoryProductOrganizationId">
+                            Организация
+                        </label>
+
+                        <select
+                            id="directoryProductOrganizationId"
+                            required>
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="directoryProductStatus">
+                            Статус
+                        </label>
+
+                        <select id="directoryProductStatus">
+
+                            <option value="active">
+                                Активен
+                            </option>
+
+                            <option value="inactive">
+                                Не активен
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group full-width">
+
+                        <label for="directoryProductName">
+                            Наименование
+                        </label>
+
+                        <input
+                            type="text"
+                            id="directoryProductName"
+                            required>
+
+                    </div>
+
+
+                    <div class="form-group full-width">
+
+                        <label for="directoryProductPackagingName">
+                            Наименование тары
+                        </label>
+
+                        <input
+                            type="text"
+                            id="directoryProductPackagingName"
+                            placeholder="Заполняется автоматически из Google Таблицы (столбец B)">
+
+                        <p class="muted form-help">При загрузке из Google Таблицы значение берётся из столбца B.</p>
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="directoryProductGtin">
+                            GTIN
+                        </label>
+
+                        <input
+                            type="text"
+                            id="directoryProductGtin"
+                            required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="directoryProductTnved">
+                            ТН ВЭД
+                        </label>
+
+                        <input
+                            type="text"
+                            id="directoryProductTnved">
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="directoryProductDeclaration">
+                            Декларация
+                        </label>
+
+                        <input
+                            type="text"
+                            id="directoryProductDeclaration">
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="directoryProductDeclarationDate">
+                            Дата декларации
+                        </label>
+
+                        <input
+                            type="text"
+                            id="directoryProductDeclarationDate">
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="directoryProductShelfLife">
+                            Срок годности
+                        </label>
+
+                        <input
+                            type="text"
+                            id="directoryProductShelfLife">
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="directoryProductNetWeight">
+                            Масса нетто
+                        </label>
+
+                        <input
+                            type="text"
+                            id="directoryProductNetWeight">
+
+                    </div>
+
+
+                    <div class="form-group full-width">
+
+                        <label for="directoryProductComposition">
+                            Состав
+                        </label>
+
+                        <textarea
+                            id="directoryProductComposition">
+                        </textarea>
+
+                    </div>
+
+
+                    <div class="form-group full-width">
+                        <label for="directoryProductLabelName">Наименование на этикетке (переносы строк)</label>
+                        <textarea id="directoryProductLabelName" rows="2" placeholder="Оставьте пустым для автоматического наименования. Нажмите Enter в месте переноса."></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="directoryProductLabelComposition">Состав на этикетке (переносы строк)</label>
+                        <textarea id="directoryProductLabelComposition" rows="3" placeholder="Оставьте пустым, чтобы использовать обычный состав из справочника."></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="directoryProductLabelManufacturer">Производитель на этикетке (переносы строк)</label>
+                        <textarea id="directoryProductLabelManufacturer" rows="3" placeholder="Оставьте пустым, чтобы использовать производителя организации."></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+
+                        <label for="directoryProductIcons">
+                            Значки
+                        </label>
+
+                        <input
+                            type="text"
+                            id="directoryProductIcons"
+                            placeholder="Например: ❄️, 🥛">
+
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="directoryProductIconSet">Знаки упаковки для этикетки</label>
+                        <select id="directoryProductIconSet">
+                            <option value="">Набор по умолчанию</option>
+                        </select>
+                        <p class="muted form-help">Можно один раз создать набор в Настройки → Этикетка и назначить его товару.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="actions">
+
+                    <button
+                        type="submit"
+                        class="button">
+                        Сохранить товар
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancelProductButton"
+                        class="button secondary">
+                        Отмена
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+<!-- =====================================================
+     НАСТРОЙКИ
+     ===================================================== -->
+<div id="settingsTab" class="tab-content">
+  <section class="card settings-page">
+    <div class="directory-header">
+      <div>
+        <h2>Настройки</h2>
+        <p class="muted">Все параметры сохраняются локально. Изменения применяются без редактирования кода.</p>
+      </div>
+      <button type="button" id="resetAppSettingsButton" class="button secondary">Сбросить настройки</button>
+    </div>
+
+    <div class="settings-grid">
+      <div class="settings-card">
+        <h3>Номенклатура</h3>
+        <label class="settings-row"><input type="checkbox" id="settingAllowEmptyGtin"> Разрешать товары без GTIN</label>
+        <div class="settings-inline">
+          <label>Минимум цифр GTIN <input type="number" id="settingGtinMin" min="1" max="14"></label>
+          <label>Максимум цифр GTIN <input type="number" id="settingGtinMax" min="1" max="14"></label>
+        </div>
+        <label class="settings-row"><input type="checkbox" id="settingShowInactive"> Показывать скрытые номенклатуры по умолчанию</label>
+        <label class="settings-row"><input type="checkbox" id="settingConfirmDelete"> Спрашивать подтверждение перед удалением</label>
+      </div>
+
+      <div class="settings-card settings-csv-monitor-card">
+        <h3>📥 Контроль CSV из Контур Маркировки</h3>
+        <p class="muted small">Выберите папку Windows, куда Контур Маркировка сохраняет CSV-файлы. MarkirovkaWeb будет периодически проверять её. Папка сохраняется локальным сервером и не теряет доступ после перезапуска программы.</p>
+        <div class="settings-inline csv-monitor-settings-row">
+          <button type="button" id="chooseCsvMonitorFolderButton" class="button secondary">Выбрать папку CSV</button>
+          <button type="button" id="refreshCsvMonitorButton" class="button secondary">Проверить сейчас</button>
+        </div>
+        <div class="settings-inline">
+          <label class="settings-row-inline"><input type="checkbox" id="settingCsvMonitorEnabled"> Автоматически проверять папку</label>
+          <label>Интервал проверки, сек. <input type="number" id="settingCsvMonitorInterval" min="5" max="3600" step="5"></label>
+        </div>
+        <p id="csvMonitorFolderStatus" class="muted small">Папка не выбрана.</p>
+        <p class="muted small">Список последних CSV за сегодня и переключатель количества отображаемых файлов находятся во вкладке «Маркировка», перед разделом «Коды маркировки». Выбор папки выполняется через стандартное окно Windows, поэтому папку «Загрузки» можно выбирать напрямую.</p>
+      </div>
+
+      <div class="settings-card">
+        <h3>Интерфейс</h3>
+        <label class="settings-row"><input type="checkbox" id="settingRememberTab"> Запоминать последнюю открытую вкладку</label>
+        <label class="settings-row"><input type="checkbox" id="settingGoogleAutoSync"> Синхронизировать при запуске</label>
+        <p class="muted small">При запуске программа только проверяет привязанные вкладки Google на новые или изменённые данные. Локальный справочник автоматически не изменяется. Сама синхронизация выполняется из «Справочник → Организации».</p>
+        <label class="settings-row"><input type="checkbox" id="settingGoogleCollapsed"> Сворачивать блок Google Таблицы</label>
+      </div>
+
+      <div class="settings-card">
+        <h3>Этикетка</h3>
+        <div class="settings-inline">
+          <label>Размер шрифта по умолчанию <input type="number" id="settingLabelFontSize" min="1" max="100" step="0.5"></label>
+          <label>Перенос текста
+            <select id="settingLabelOverflow">
+              <option value="wrap">Автоматический перенос</option>
+              <option value="clip">Обрезать по области</option>
+            </select>
+          </label>
+        </div>
+        <p class="muted small">Основное редактирование элементов этикетки по-прежнему выполняется в «Конструкторе этикетки».</p>
+      </div>
+
+      <div class="settings-card settings-branding-card">
+        <h3>Этикетка — постоянные изображения</h3>
+        <p class="muted small">Логотип можно загрузить один раз — он будет использоваться на всех этикетках. Для знаков упаковки создавайте наборы и выбирайте набор для товара.</p>
+        <div class="branding-logo-row">
+          <div>
+            <label for="labelGlobalLogoFile">Постоянная эмблема</label>
+            <input type="file" id="labelGlobalLogoFile" accept="image/*">
+          </div>
+          <div id="labelGlobalLogoPreview" class="branding-logo-preview"></div>
+          <button type="button" id="clearLabelGlobalLogo" class="button secondary small">Удалить эмблему</button>
+        </div>
+        <hr>
+        <h4>Знаки упаковки</h4>
+        <div class="settings-inline">
+          <label>Набор по умолчанию
+            <select id="labelDefaultIconSet"></select>
+          </label>
+          <input type="text" id="labelIconSetName" maxlength="120" placeholder="Название набора знаков" class="settings-text-input">
+          <button type="button" id="addIconSetButton" class="button secondary small">Создать набор</button>
+        </div>
+        <div id="labelIconSetsList" class="label-icon-sets-list"></div>
+        <input type="file" id="labelIconSetFiles" accept="image/*" multiple hidden>
+        <hr>
+        <h4>Привязка «Наименование тары» → «Знаки упаковки»</h4>
+        <p class="muted small">Если для товара из Google Таблицы загружено, например, «ведро», программа автоматически назначит выбранный здесь набор знаков упаковки.</p>
+        <div class="settings-inline">
+          <input type="text" id="labelPackagingNameBinding" maxlength="120" placeholder="Наименование тары, например: ведро" class="settings-text-input">
+          <select id="labelPackagingIconSetBinding"></select>
+          <button type="button" id="addPackagingIconBindingButton" class="button secondary small">Добавить привязку</button>
+        </div>
+        <div id="labelPackagingIconBindingsList" class="label-packaging-bindings-list"></div>
+      </div>
+
+      <div class="settings-card settings-packaging-rules-card">
+        <h3>Вариант в Google Таблице → вариант в программе</h3>
+        <p class="muted small">Сопоставление значения из столбца «Упаковка» Google Таблицы (по умолчанию B) с подписью номера на этикетке. Если значение пустое или не найдено, программа попросит выбрать действие.</p>
+        <div id="packagingLabelRulesList" class="packaging-label-rules-list"></div>
+        <div class="settings-inline">
+          <button type="button" id="addPackagingLabelRuleButton" class="button secondary small">Добавить правило</button>
+          <button type="button" id="savePackagingLabelRulesButton" class="button primary small">Сохранить правила</button>
+        </div>
+      </div>
+
+      <div class="settings-card settings-backup-card">
+        <h3>Резервное копирование</h3>
+        <p class="muted">Автоматически сохраняет полный профиль программы: справочник, шаблоны, настройки, параметры печати, привязки Google и другие локальные данные в JSON-файлы.</p>
+        <div class="backup-grid">
+          <label class="settings-row"><input type="checkbox" id="settingBackupEnabled"> Включить автоматическое резервное копирование</label>
+          <div class="settings-inline">
+            <label>Время сохранения <input type="time" id="settingBackupTime"></label>
+            <label>Частота
+              <select id="settingBackupFrequency">
+                <option value="hourly">Каждый час</option>
+                <option value="every6h">Каждые 6 часов</option>
+                <option value="every12h">Каждые 12 часов</option>
+                <option value="daily">Каждый день</option>
+                <option value="weekly">Раз в неделю</option>
+              </select>
+            </label>
+            <label>Хранить, дней <input type="number" id="settingBackupRetentionDays" min="1" max="3650" step="1"></label>
+          </div>
+          <div class="backup-folder-row">
+            <button type="button" id="chooseBackupFolderButton" class="button secondary">Выбрать папку</button>
+            <button type="button" id="backupNowButton" class="button">Создать копию сейчас</button>
+            <span id="backupFolderStatus" class="muted small">Папка не выбрана</span>
+          </div>
+          <p id="backupStatus" class="muted small">Автоматическое копирование ещё не настроено.</p>
+          <div class="actions">
+            <button type="button" id="exportAppBackupButton" class="button secondary">Скачать резервную копию + полный профиль</button>
+            <button type="button" id="importAppBackupButton" class="button secondary">Восстановить из резервной копии</button>
+            <input type="file" id="appBackupFile" accept=".json" hidden>
+          </div>
+          <p class="muted small">Если программа закрыта, браузер не может выполнять таймер резервного копирования. При следующем запуске программа проверит срок последней копии и, если она просрочена, создаст новую автоматически. Данные не теряются из-за закрытия окна.</p>
+        </div>
+      </div>
+
+      <div class="settings-card settings-backup-card">
+        <h3>Перенос программы на другой компьютер</h3>
+        <p class="muted">Полный профиль переносит настройки, справочник, текущий и все сохранённые шаблоны конструктора, логотипы, знаки упаковки, параметры печати и другие локальные данные MarkirovkaWeb.</p>
+        <div class="actions">
+          <button type="button" id="exportTransferProfileButton" class="button">Экспорт полного профиля</button>
+          <button type="button" id="importTransferProfileButton" class="button secondary">Импорт полного профиля</button>
+          <input type="file" id="transferProfileFile" accept=".json,application/json" hidden>
+        </div>
+        <p class="muted small">После импорта страница автоматически перезапустится. Путь к папкам CSV/резервных копий переносится как настройка, но если такой папки на новом компьютере нет, программа сможет вернуться к доступной папке «Загрузки».</p>
+      </div>
+
+      <div class="settings-card">
+        <h3>Организации</h3>
+        <p class="muted">Организации создаются вручную в справочнике. Для Google используется привязка конкретной организации к конкретной вкладке по ссылке.</p>
+        <p class="muted">Автоматическое создание организаций по названиям вкладок отключено.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- =====================================================
+     КОНСТРУКТОР ЭТИКЕТКИ
+     ===================================================== -->
+
+<div
+    id="constructorTab"
+    class="tab-content">
+
+    <section class="card">
+
+        <div class="constructor-workspace-header">
+
+            <div>
+                <h2>Конструктор этикетки</h2>
+
+                <div class="constructor-scale-info">
+                    Физический размер этикетки: 58 × 58 мм
+                </div>
+                <div id="constructorProductSelector" class="constructor-product-selector"></div>
+            </div>
+
+        </div>
+
+
+        <div class="constructor-wrapper">
+
+
+            <!-- =================================================
+                 ЛЕВАЯ ПАНЕЛЬ
+                 ================================================= -->
+
+            <div class="constructor-elements">
+
+                <div class="constructor-panel">
+
+                    <h3>
+                        Элементы
+                    </h3>
+
+                    <div
+                        id="constructorElementList"
+                        class="constructor-element-list">
+                    </div>
+
+                    <div class="constructor-layers-panel">
+                        <h3>Слои</h3>
+                        <p class="muted small">Верхние элементы списка находятся выше на этикетке. Можно менять порядок, видимость и блокировку.</p>
+                        <div id="constructorLayerList" class="constructor-layer-list"></div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ЦЕНТР
+                 ================================================= -->
+
+            <div class="constructor-workspace-panel">
+
+                <div class="constructor-panel">
+
+                    <div class="constructor-workspace-header">
+
+                        <h3>
+                            Этикетка
+                        </h3>
+
+                        <div class="constructor-scale-info">
+                            58 × 58 мм
+                        </div>
+
+                    </div>
+
+                    <div class="constructor-grid-controls" aria-label="Настройки сетки">
+                        <label class="constructor-grid-check">
+                            <input type="checkbox" id="constructorGridVisible">
+                            <span>Показывать сетку</span>
+                        </label>
+                        <label class="constructor-grid-check">
+                            <input type="checkbox" id="constructorGridSnap">
+                            <span>Привязка к сетке</span>
+                        </label>
+                        <label class="constructor-grid-step">
+                            <span>Шаг:</span>
+                            <select id="constructorGridStep">
+                                <option value="0.5">0,5 мм</option>
+                                <option value="1">1 мм</option>
+                                <option value="2">2 мм</option>
+                                <option value="5">5 мм</option>
+                            </select>
+                        </label>
+                    </div>
+
+
+                    <div class="label-editor-stage">
+
+                        <div
+                            id="labelEditorCanvas"
+                            class="label-editor-canvas">
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="constructor-hint">
+
+                        Перетаскивайте элементы мышью.
+                        Для изменения размера выберите элемент
+                        и тяните за один из углов.
+                        Точные координаты можно задать справа.
+
+                    </div>
+
+
+                    <div class="constructor-status-row">
+                        <div id="constructorStatus" class="constructor-status"></div>
+                        <div id="constructorSaveState" class="constructor-save-state">Сохранено</div>
+                    </div>
+
+
+                    <div class="constructor-template-manager">
+                        <div class="constructor-template-manager-title">Шаблоны конструктора</div>
+                        <div class="constructor-template-manager-row">
+                            <select id="constructorTemplateSelect" class="constructor-template-select"></select>
+                            <button type="button" id="constructorTemplateSaveAs" class="button">Сохранить как...</button>
+                            <button type="button" id="constructorTemplateRename" class="button">Переименовать</button>
+                            <button type="button" id="constructorTemplateDelete" class="button secondary">Удалить</button>
+                        </div>
+                    </div>
+
+                    <div class="constructor-actions">
+
+                        <button
+                            type="button"
+                            id="constructorSave"
+                            class="button primary">
+                            Сохранить шаблон
+                        </button>
+
+                        <button
+                            type="button"
+                            id="constructorPrint"
+                            class="button primary">
+                            Печать / предпросмотр печати
+                        </button>
+
+                        <button
+                            type="button"
+                            id="constructorExport"
+                            class="button">
+                            Экспорт
+                        </button>
+
+                        <button
+                            type="button"
+                            id="constructorImport"
+                            class="button">
+                            Импорт
+                        </button>
+
+                        <input
+                            type="file"
+                            id="constructorImportFile"
+                            accept=".json"
+                            hidden>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ПРАВАЯ ПАНЕЛЬ
+                 ================================================= -->
+
+            <div class="constructor-properties">
+
+                <div class="constructor-panel">
+
+                    <h3>
+                        Свойства
+                    </h3>
+
+                    <div
+                        id="constructorProperties">
+
+                        <div class="constructor-hint">
+
+                            Выберите элемент этикетки
+                            слева или щёлкните по нему
+                            на макете.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+        <section class="constructor-print-preview-card">
+            <div class="constructor-print-preview-header">
+                <div>
+                    <h3>Образец</h3>
+                    <p class="muted small">Здесь показано, как будет выглядеть этикетка по текущему шаблону. После сохранения шаблона образец обновляется автоматически.</p>
+                </div>
+                <div class="constructor-preview-zoom-controls">
+                    <button type="button" id="constructorPreviewZoomOut" class="button">−</button>
+                    <span id="constructorPreviewZoomValue">100%</span>
+                    <button type="button" id="constructorPreviewZoomIn" class="button">+</button>
+                    <button type="button" id="constructorPreviewZoomReset" class="button">100%</button>
+                    <button type="button" id="constructorPrintPreviewButton" class="button primary">Печать</button>
+                </div>
+            </div>
+            <div id="constructorPrintPreview" class="constructor-print-preview"></div>
+        </section>
+
+    </section>
+
+</div>
+    <div
+        id="message"
+        class="message"
+        style="display:none">
+    </div>
+
+
+    <div id="constructorUnsavedModal" class="constructor-unsaved-modal" hidden>
+        <div class="constructor-unsaved-backdrop"></div>
+        <div class="constructor-unsaved-dialog" role="dialog" aria-modal="true" aria-labelledby="constructorUnsavedTitle">
+            <div id="constructorUnsavedTitle" class="constructor-unsaved-title">Есть несохранённые изменения</div>
+            <div class="constructor-unsaved-text">Сохранить изменения в текущем шаблоне?</div>
+            <div class="constructor-unsaved-actions">
+                <button type="button" class="button primary" data-unsaved-action="save">Сохранить</button>
+                <button type="button" class="button" data-unsaved-action="discard">Не сохранять</button>
+                <button type="button" class="button secondary" data-unsaved-action="cancel">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="printArea"></div>
+
+</div>
+
+<!-- Жизненный цикл вкладки: сервер завершает работу после её закрытия. -->
+<script>
+(() => {
+    const token = `markirovka-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const heartbeatUrl = `/api/client-heartbeat?token=${encodeURIComponent(token)}`;
+    let closed = false;
+
+    const heartbeat = () => {
+        if (closed) return;
+        fetch(heartbeatUrl, { cache: "no-store", keepalive: true }).catch(() => {});
+    };
+
+    heartbeat();
+    const timer = setInterval(heartbeat, 3000);
+
+    window.addEventListener("pagehide", () => {
+        if (closed) return;
+        closed = true;
+        clearInterval(timer);
+        const closeUrl = `${heartbeatUrl}&close=1`;
+        try {
+            navigator.sendBeacon(closeUrl, new Blob([""], { type: "text/plain" }));
+        } catch {
+            fetch(closeUrl, { method: "POST", keepalive: true }).catch(() => {});
+        }
+    }, { once: true });
+})();
+</script>
+
+
+<!-- =========================================================
+     Штрихкоды
+     ========================================================= -->
+
+<!-- Data Matrix использует проверенный bwip-js 4.6.0. Библиотека подключается перед модулями приложения. -->
+
+<!-- =========================================================
+     Основное приложение
+     ========================================================= -->
+
+<script
+    type="module"
+    src="js/app.js?v=703">
+</script>
+
+<script
+    type="module"
+    src="js/label-editor.js?v=700">
+</script>
+
+
+
+<!-- Единая версия приложения -->
+<script>
+(async () => {
+    const versionElement = document.getElementById("appVersion");
+    if (!versionElement) return;
+
+    try {
+        const response = await fetch("/api/version", { cache: "no-store" });
+        if (!response.ok) throw new Error("Version request failed");
+
+        const data = await response.json();
+        const version = String(data.version || "").trim();
+
+        if (version) {
+            versionElement.textContent = `Версия v${version} · Молочная продукция`;
+        }
+    } catch (error) {
+        console.warn("Не удалось получить версию приложения:", error);
+    }
+})();
+</script>
+
+</body>
+</html><style>
+.constructor-template-manager{margin:12px 0;padding:12px;border:1px solid #ddd;border-radius:8px;background:#fafafa}
+.constructor-template-manager-title{font-weight:600;margin-bottom:8px}
+.constructor-template-manager-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.constructor-template-select{min-width:260px;max-width:100%;padding:7px 9px}
+.constructor-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:20px;margin-top:10px}
+.constructor-save-state{font-size:12px;opacity:.75;white-space:nowrap}
+.constructor-save-state.dirty{font-weight:600;opacity:1}
+.constructor-unsaved-modal{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center}
+.constructor-unsaved-modal[hidden]{display:none}
+.constructor-unsaved-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.constructor-unsaved-dialog{position:relative;z-index:1;width:min(440px,calc(100vw - 32px));padding:20px;border-radius:12px;background:#fff;color:#111;box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.constructor-unsaved-title{font-size:18px;font-weight:700;margin-bottom:8px}
+.constructor-unsaved-text{margin-bottom:18px}
+.constructor-unsaved-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+</style>

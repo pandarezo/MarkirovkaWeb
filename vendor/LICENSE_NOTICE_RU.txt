@@ -1,0 +1,9 @@
+Встроенный encoder ECC200 Data Matrix
+
+Файл vendor/ecc200datamatrix.py основан на реализации ECC200 Data Matrix
+из проекта ReportLab (ecc200datamatrix.py), с сохранением таблиц ECC200 и
+алгоритма кодирования. В MarkirovkaWeb оставлена только часть, необходимая
+для получения матрицы модулей; зависимость от полного ReportLab удалена.
+
+Исходный проект: ReportLab
+Лицензия исходной реализации: BSD-style.

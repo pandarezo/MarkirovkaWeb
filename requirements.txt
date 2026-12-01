@@ -1,0 +1,3 @@
+# MarkirovkaWeb v0.5
+# Python 3.11+ standard library is sufficient for the local server.
+# No third-party Python packages are currently required.
