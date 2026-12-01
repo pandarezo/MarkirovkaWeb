@@ -3942,3 +3942,28 @@ tbody tr:hover {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+
+/* v0.7.19 — нижние края «Последние CSV сегодня» и «Данные для этикетки» на одной линии */
+@media (min-width: 1051px) {
+    #mainTab .label-csv-dashboard {
+        align-items: stretch;
+    }
+    #mainTab .label-csv-dashboard-left {
+        min-height: 0;
+    }
+    #mainTab .label-csv-dashboard-right {
+        min-height: 0;
+        align-self: stretch;
+    }
+    #mainTab .label-csv-dashboard .csv-recent-card {
+        min-height: 0;
+        height: 100%;
+        align-self: stretch;
+    }
+    #mainTab .csv-recent-list {
+        min-height: 0;
+        max-height: none;
+        flex: 1 1 auto;
+    }
+}
