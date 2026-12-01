@@ -8,7 +8,7 @@
 
     <title>Маркировка Web</title>
 
-    <link rel="stylesheet" href="css/style.css?v=708">
+    <link rel="stylesheet" href="css/style.css?v=709">
     <link rel="stylesheet" href="css/label-editor.css?v=646">
 
     <style>
@@ -284,76 +284,7 @@
                 </div>
             </section>
 
-            <!-- ТОВАР: третья колонка верхней области -->
-            <section class="card product-card">
 
-            <h2>Товар</h2>
-
-            <div class="form-grid">
-
-                <div
-                    class="form-group autocomplete"
-                    id="productAutocomplete">
-
-                    <label for="productName">
-                        Наименование товара
-                    </label>
-
-                    <input
-                        type="text"
-                        id="productName"
-                        autocomplete="off"
-                        placeholder="Начните вводить название товара...">
-
-                    <input
-                        type="hidden"
-                        id="productId">
-
-                    <div
-                        id="productSuggestions"
-                        class="suggestions">
-                    </div>
-
-                </div>
-
-
-                <div class="form-group">
-                    <label for="gtin">GTIN</label>
-
-                    <input
-                        type="text"
-                        id="gtin"
-                        readonly>
-                </div>
-<div class="form-group">
-                    <label for="shelfLife">
-                        Срок годности
-                    </label>
-
-                    <input
-                        type="text"
-                        id="shelfLife"
-                        readonly>
-                </div>
-
-                <div class="form-group">
-                    <label for="tnved">ТН ВЭД</label>
-                    <input type="text" id="tnved" readonly>
-                </div>
-
-                <div class="form-group">
-                    <label for="declaration">№ декларации</label>
-                    <input type="text" id="declaration" readonly>
-                </div>
-
-                <div class="form-group">
-                    <label for="declarationDate">Дата декларации</label>
-                    <input type="text" id="declarationDate" readonly>
-                </div>
-
-</div>
-
-            </section>
         </div>
 
 
@@ -658,6 +589,77 @@
         <!-- =================================================
              ЖУРНАЛ ПЕЧАТИ
              ================================================= -->
+
+                    <!-- Блок «Товар»: перед журналом печати, скрывается через настройки -->
+            <section class="card product-card" id="mainProductCard" hidden>
+
+            <h2>Товар</h2>
+
+            <div class="form-grid">
+
+                <div
+                    class="form-group autocomplete"
+                    id="productAutocomplete">
+
+                    <label for="productName">
+                        Наименование товара
+                    </label>
+
+                    <input
+                        type="text"
+                        id="productName"
+                        autocomplete="off"
+                        placeholder="Начните вводить название товара...">
+
+                    <input
+                        type="hidden"
+                        id="productId">
+
+                    <div
+                        id="productSuggestions"
+                        class="suggestions">
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+                    <label for="gtin">GTIN</label>
+
+                    <input
+                        type="text"
+                        id="gtin"
+                        readonly>
+                </div>
+<div class="form-group">
+                    <label for="shelfLife">
+                        Срок годности
+                    </label>
+
+                    <input
+                        type="text"
+                        id="shelfLife"
+                        readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="tnved">ТН ВЭД</label>
+                    <input type="text" id="tnved" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="declaration">№ декларации</label>
+                    <input type="text" id="declaration" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="declarationDate">Дата декларации</label>
+                    <input type="text" id="declarationDate" readonly>
+                </div>
+
+</div>
+
+            </section>
 
         <section class="card print-log-card">
             <div class="print-log-header">
@@ -1267,6 +1269,7 @@
       <div class="settings-card">
         <h3>Интерфейс</h3>
         <label class="settings-row"><input type="checkbox" id="settingRememberTab"> Запоминать последнюю открытую вкладку</label>
+        <label class="settings-row"><input type="checkbox" id="settingShowProductCard"> Показывать блок «Товар» во вкладке «Маркировка»</label>
         <label class="settings-row"><input type="checkbox" id="settingGoogleAutoSync"> Синхронизировать при запуске</label>
         <p class="muted small">При запуске программа только проверяет привязанные вкладки Google на новые или изменённые данные. Локальный справочник автоматически не изменяется. Сама синхронизация выполняется из «Справочник → Организации».</p>
         <label class="settings-row"><input type="checkbox" id="settingGoogleCollapsed"> Сворачивать блок Google Таблицы</label>
