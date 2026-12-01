@@ -3913,26 +3913,32 @@ tbody tr:hover {
 }
 
 
-/* v0.7.17 — верхние карточки занимают ровно ширину колонки «Данные для этикетки» */
+/* v0.7.18 — «Основная информация» и «Загрузка CSV» рядом, по половине ширины левой области */
 #mainTab .label-csv-dashboard-left > .main-top-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    align-self: stretch;
-    gap: 12px;
+    gap: 10px;
+    align-items: stretch;
 }
 #mainTab .label-csv-dashboard-left > .main-top-grid > .main-info-card,
 #mainTab .label-csv-dashboard-left > .main-top-grid > .main-csv-picker-card {
-    grid-column: 1;
+    grid-column: auto;
     width: 100%;
     min-width: 0;
     max-width: 100%;
     margin: 0;
+    box-sizing: border-box;
 }
 #mainTab .label-csv-dashboard-left > .main-top-grid > .main-csv-picker-card .main-drop-zone {
     width: 100%;
+    min-width: 0;
     box-sizing: border-box;
+}
+@media (max-width: 520px) {
+    #mainTab .label-csv-dashboard-left > .main-top-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
