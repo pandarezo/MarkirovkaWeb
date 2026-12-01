@@ -1044,3 +1044,80 @@
 .constructor-layer-actions { display: flex; gap: 3px; flex-shrink: 0; }
 .constructor-layer-actions button { min-width: 27px; padding: 4px; border: 1px solid var(--border-color, #d8d8d8); border-radius: 5px; background: transparent; color: inherit; cursor: pointer; }
 .constructor-layer-actions button:disabled { opacity: .35; cursor: default; }
+
+
+/* v0.7.7: готовая этикетка находится между рабочим макетом и панелью свойств. */
+.constructor-wrapper {
+    display: grid;
+    grid-template-columns: minmax(190px, 220px) minmax(460px, 1fr) minmax(210px, 250px) minmax(240px, 280px);
+    grid-template-areas: "elements workspace preview properties";
+    gap: 12px;
+    align-items: start;
+}
+.constructor-elements { grid-area: elements; min-width: 0; }
+.constructor-workspace-panel { grid-area: workspace; min-width: 0; }
+.constructor-ready-labels-card {
+    grid-area: preview;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 12px;
+    align-self: start;
+}
+.constructor-properties { grid-area: properties; min-width: 0; }
+.constructor-ready-labels-card .constructor-print-preview-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+.constructor-ready-labels-card .constructor-print-preview-header h3 { margin: 0; }
+.constructor-ready-labels-card .constructor-print-preview-header p { margin: 4px 0 0; }
+.constructor-ready-labels-card .preview-zoom-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+.constructor-ready-labels-preview {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    min-height: 220px;
+    max-height: 520px;
+    box-sizing: border-box;
+    padding: 8px;
+    overflow: auto;
+}
+.constructor-ready-labels-preview .label-template {
+    flex: 0 0 58mm !important;
+    width: 58mm !important;
+    height: 58mm !important;
+    margin: 0 auto !important;
+    transform: scale(.82);
+    transform-origin: top center;
+}
+@media (max-width: 1500px) {
+    .constructor-wrapper {
+        grid-template-columns: minmax(170px, 200px) minmax(420px, 1fr) minmax(190px, 220px);
+        grid-template-areas:
+            "elements workspace properties"
+            "preview preview preview";
+    }
+    .constructor-ready-labels-card { margin-top: 10px !important; }
+}
+@media (max-width: 1050px) {
+    .constructor-wrapper {
+        grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+        grid-template-areas:
+            "workspace elements"
+            "workspace properties"
+            "preview preview";
+    }
+}
+@media (max-width: 800px) {
+    .constructor-wrapper {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "workspace" "preview" "elements" "properties";
+    }
+}
