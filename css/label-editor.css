@@ -1122,3 +1122,17 @@
         grid-template-areas: "workspace" "preview" "elements" "properties";
     }
 }
+
+/* v0.7.11: сдвиг блока готовых этикеток и уменьшение масштаба для вписывания. */
+@media (min-width: 1501px) {
+    .constructor-ready-labels-card {
+        position: relative;
+        left: -5cm;
+        z-index: 2;
+    }
+}
+.constructor-ready-labels-preview .label-template {
+    /* Масштабируем равномерно: этикетка сохраняет квадратные пропорции. */
+    transform: scale(1.35) !important;
+    transform-origin: top center;
+}
