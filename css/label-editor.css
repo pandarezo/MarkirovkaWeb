@@ -1049,7 +1049,7 @@
 /* v0.7.7: готовая этикетка находится между рабочим макетом и панелью свойств. */
 .constructor-wrapper {
     display: grid;
-    grid-template-columns: minmax(190px, 220px) minmax(460px, 1fr) minmax(420px, 500px) minmax(240px, 280px);
+    grid-template-columns: minmax(190px, 220px) minmax(460px, 1fr) minmax(630px, 750px) minmax(240px, 280px);
     grid-template-areas: "elements workspace preview properties";
     gap: 12px;
     align-items: start;
@@ -1083,10 +1083,10 @@
     align-items: flex-start;
     justify-content: center;
     width: 100%;
-    min-height: 220px;
-    max-height: 520px;
+    min-height: 440px;
+    max-height: 1040px;
     box-sizing: border-box;
-    padding: 8px;
+    padding: 12px;
     overflow: auto;
 }
 .constructor-ready-labels-preview .label-template {
@@ -1094,12 +1094,13 @@
     width: 58mm !important;
     height: 58mm !important;
     margin: 0 auto !important;
-    transform: scale(.82);
+    /* Увеличиваем готовую этикетку равномерно, без изменения пропорций. */
+    transform: scale(1.64);
     transform-origin: top center;
 }
 @media (max-width: 1500px) {
     .constructor-wrapper {
-        grid-template-columns: minmax(170px, 200px) minmax(420px, 1fr) minmax(380px, 440px);
+        grid-template-columns: minmax(170px, 200px) minmax(420px, 1fr) minmax(570px, 660px);
         grid-template-areas:
             "elements workspace properties"
             "preview preview preview";
