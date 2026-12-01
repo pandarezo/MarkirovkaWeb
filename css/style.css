@@ -3867,6 +3867,9 @@ tbody tr:hover {
 #mainTab .main-info-fields {
     max-width: none;
 }
+#mainTab .label-csv-dashboard .label-data-card {
+    height: auto;
+}
 #mainTab .main-csv-picker-card .main-drop-zone {
     min-height: 125px;
 }
